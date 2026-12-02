@@ -27,7 +27,7 @@ h1{font-size:1.1rem;text-align:center;color:#a82f48;margin:8px 0}
 <div class="calendar" aria-label="Christmas Pick a Date to Donate calendar">
 <img src="calendar.jpg" alt="December pick a date to donate Christmas fundraiser calendar" width="1582" height="2048">
 <div class="dates" id="dates"></div></div><p id="status" role="status" style="text-align:center;color:#a82f48;font-weight:600">Checking available dates…</p>
-<div class="note"><strong>How it works:</strong> Choose a number (December 11 = $11), then complete your donation on PayPal. For a different amount, tap any “Any amount” square. Dates marked TAKEN are unavailable. Thank you for supporting the LHS Sensory Room!</div>
+<div class="note"><strong>How it works:</strong> Choose a number (December 11 = $11), then complete your donation on PayPal. For a different amount, tap any available “Any amount” square. Dates marked TAKEN are unavailable. Thank you for supporting the LHS Sensory Room!</div>
 <p class="footer">PayPal handles the payment. This page does not collect payment information. A date is marked taken only after the organizer confirms and updates it.</p>
 </main><script>
 const API='https://qzmsjtpgypvgyithdszn.supabase.co';
@@ -37,9 +37,9 @@ const grid=document.getElementById('dates');
 function draw(taken){
  grid.replaceChildren();
  for(let i=1;i<=35;i++){
-  const a=document.createElement('a'), any=i>31, blocked=!any&&taken.includes(i);
+  const a=document.createElement('a'), any=i>31, blocked=taken.includes(i);
   a.className='date'+(any?' any':'')+(blocked?' taken':'');
-  if(blocked){a.setAttribute('aria-label','December '+i+' taken');a.innerHTML='<span>TAKEN</span>';a.removeAttribute('href');}
+  if(blocked){a.setAttribute('aria-label',(any?'Any amount '+(i-31):'December '+i)+' taken');a.innerHTML='<span>TAKEN</span>';a.removeAttribute('href');}
   else{a.href=paypal+(any?'':'/'+i);a.target='_blank';a.rel='noopener noreferrer';
     a.setAttribute('aria-label',any?'Donate any amount via PayPal':'Donate $'+i+' via PayPal');
     a.innerHTML='<span>'+(any?'Donate':'$'+i)+'</span>';}

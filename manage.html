@@ -15,7 +15,7 @@ label:has(input:checked){background:#ffe1e4;border-color:#a82f48}
 <input id="password" type="password" placeholder="Supabase user password" autocomplete="current-password">
 <button id="login">Sign in</button></section>
 <section class="panel" id="editor" hidden><h2>Mark dates TAKEN</h2><div class="grid" id="grid"></div>
-<p><button id="save">Save TAKEN dates</button> <button id="logout" style="background:#777">Sign out</button></p>
+<p><button id="save" disabled>Save TAKEN dates</button> <button id="logout" style="background:#777">Sign out</button></p>
 <small>Changes appear on the public calendar after visitors refresh. Only mark dates once PayPal confirms payment.</small></section>
 <p id="message" role="status"></p>
 <script>
@@ -26,20 +26,23 @@ function note(s){msg.textContent=s}
 async function request(path,options={}){
  const res=await fetch(API+path,{...options,headers:{apikey:KEY,...(token?{Authorization:'Bearer '+token}:{}),...(options.headers||{})}});
  if(!res.ok){let details='';try{details=JSON.stringify(await res.json())}catch(e){}throw Error('Request failed ('+res.status+'). '+details)}
- return res.status===204?null:res.json();
+ const body=await res.text(); return body.trim()?JSON.parse(body):null;
 }
 function showEditor(){
  document.getElementById('loginPanel').hidden=true;
  document.getElementById('editor').hidden=false;
 }
 async function load(){
+ document.getElementById('save').disabled=true;
  const rows=await fetch(API+'/rest/v1/taken_dates?select=date_number,taken',{headers:{apikey:KEY},cache:'no-store'});
  if(!rows.ok)throw Error('Could not load dates');
  current=(await rows.json()).filter(x=>x.taken).map(x=>x.date_number);
  document.querySelectorAll('.grid input').forEach(x=>x.checked=current.includes(+x.value));
+ document.getElementById('save').disabled=false;
 }
-for(let i=1;i<=31;i++){
- const l=document.createElement('label');l.innerHTML='<input type="checkbox" value="'+i+'"> '+i;
+for(let i=1;i<=35;i++){
+ const l=document.createElement('label');l.innerHTML='<input type="checkbox" value="'+i+'"> '+(i>31?'Any Amount #'+(i-31):i);
+ if(i>31)l.style.gridColumn='span 2';
  document.getElementById('grid').append(l);
 }
 document.getElementById('login').onclick=async()=>{
@@ -69,7 +72,7 @@ document.getElementById('save').onclick=async()=>{
   for(const n of removals)await request('/rest/v1/taken_dates?date_number=eq.'+n,{method:'DELETE',headers:{'Prefer':'return=minimal'}});
   await load();note('Saved! Your public calendar will show the TAKEN dates when refreshed.');
  }catch(e){note('Could not save: '+e.message+'. Check your organizer permissions in Supabase.');try{await load()}catch(_){}}
- finally{btn.disabled=false}
+ finally{}
 };
 document.getElementById('logout').onclick=()=>{sessionStorage.removeItem('lhs_session');location.reload()};
 try{const saved=JSON.parse(sessionStorage.getItem('lhs_session')||'null');if(saved){token=saved.token;refreshToken=saved.refreshToken;showEditor();load().catch(e=>note(e.message));}}catch(e){}
